@@ -1,7 +1,6 @@
-
 # 🧪 Exemplos com PPI 8255 e USART 8250A — Z80-PIC
 
-Exemplos de código do Z80 e comunicação serial testadas em hardware
+Exemplos de código do Z80 e comunicação serial testados em hardware
 com **duas PPIs 8255** (portas de I/O) e **USART 8250A** (comunicação serial),
 utilizando o barramento completo do Z80.
 
@@ -10,6 +9,25 @@ utilizando o barramento completo do Z80.
 Demonstrar o funcionamento das instruções do Z80 que dependem de
 portas de I/O complexas e comunicação serial, incluindo o mapeamento
 de registradores internos dos periféricos e o polling de status.
+
+---
+
+## 🆕 Duas Versões de Hardware (Compatibilidade Total)
+
+Todos os exemplos desta pasta são **100% compatíveis com as duas versões do hardware**. A diferença entre elas é apenas a performance de execução:
+
+- **Versão Original (PIC18F6722 - 40 MHz):** Utiliza o binário `main-rom.hex` e os esquemas `...NMI-INT-HARDWARE.DSN`. Executa os exemplos com a velocidade original do projeto.
+- **Versão Nova (PIC18F67K22 - 64 MHz):** Utiliza o binário `main+rom+new+pic.hex` e os esquemas `...NEW-PIC18F67K22.DSN`. Executa os mesmos exemplos com maior agilidade e fluidez, graças ao clock de 64 MHz.
+
+*(Você pode escolher qualquer uma das versões para testar os exemplos, ambas funcionarão perfeitamente)*.
+
+### Arquivos desta pasta:
+- **Binário (40 MHz):** `main-rom.hex`
+- **Binário (64 MHz):** `main+rom+new+pic.hex`
+- **Esquema Original (40 MHz):** `...NMI-INT-HARDWARE.DSN`
+- **Esquema Novo (64 MHz):** `Z80-PIC18F-EMU-MAPEADO-POR-MREQ+ROM-PPI-USART-8250A-NMI-INT-HARDWARE-NEW-PIC18F67K22.DSN`
+
+---
 
 ## 💾 Mapa de Memória Principal
 
