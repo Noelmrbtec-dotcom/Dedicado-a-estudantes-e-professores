@@ -54,7 +54,7 @@ Por isso, usamos `push af` (salva o contador na pilha) antes de ler, e `pop af` 
 
 ## 🕹️ Como testar no Proteus
 
-1.  Monte o hardware (ou abra o esquema do projeto).
+1.  O hardware (esquema do projeto).
 2.  Carregue o binário `.hex` no PIC.
 3.  Rode a simulação.
 4.  **Observe os LEDs:**
