@@ -177,7 +177,7 @@ Se voce descobrir mais algum comportamento nao documentado do Z80 que nao esteja
 
 **Marcos Roberto Braga**
 
-- Projeto: Z80-EMU-PLUS — https://lnkd.in/dc_tWRrw
+- Projeto: Z80-EMU-PLUS — [https://lnkd.in/dc_tWRrw](https://lnkd.in/p/d8xykt_3)
 - Emulador completo de Z80 em PIC18F6722 / PIC18F67K22
 - Material didatico para o curso de Arquitetura de Computadores
 
