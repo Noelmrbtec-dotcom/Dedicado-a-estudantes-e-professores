@@ -89,7 +89,7 @@ OUT (01h), A                 ; porta A = 0x4B  (OK)
 
 ## 🔬 O que NAO e possivel fazer (mas que circula por ai)
 
-Alguns "mitos" sobre instrucoes nao documentadas que **nao se aplicam** ao Z80 real:
+Alguns "mitos" sobre instruções nao documentadas que **nao se aplicam** ao Z80 real:
 
 | Instrucao "mitica" | Realidade |
 |--------------------|-----------|
