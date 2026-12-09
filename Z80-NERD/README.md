@@ -125,7 +125,7 @@ Todos os testes foram executados no **PIC real** e no **Proteus**, com leitura d
 ## 🚀 Como rodar os testes
 
 1. Z80-EMU-PLUS (Proteus ou hardware real).
-2. Grave o firmware `main+rom+nerdZ80.hex(PIC18F6722) ou main+rom+new+pic+nedZ80.hex(PIC18F67K22)`.
+2. Grave o firmware `main+rom+nerdZ80.hex(PIC18F6722) ou main+rom+new+pic+nerdZ80.hex(PIC18F67K22)`.
 3. Use o ASM da secao **Testes de validacao** em qualquer assembler Z80.
 4. Conecte LEDs nas portas `01h`, `10h` e `20h`.
 5. Verifique os valores.
