@@ -157,13 +157,13 @@ HALT
 
 - **Por que SLL e util?** Em alguns efeitos graficos do ZX Spectrum, o `SLL` permite fazer shifts com um bit extra, criando padroes que o `SLA` nao gera.
 - **Quantos opcodes nao documentados o Z80 tem?** Oficialmente, **0** (a Zilog nunca os documentou). Na pratica, **dezenas** — desde SLL ate as variacoes DDCB/FDCB com copia para registrador.
-- **O Z80 ainda e fabricado?** Sim, em versoes modernas (Z84C00) para sistemas embarcados e projetos retro. E ainda roda as nao documentadas — o silicio nunca mudou nesse aspecto.
+- **O Z80 ainda e fabricado?** Sim, em versoes modernas (Z84C00) para sistemas embarcados e projetos retro. E ainda roda as não documentadas — o silicio nunca mudou nesse aspecto.
 
 ---
 
 ## 🤝 Contribuindo
 
-Se voce descobrir mais algum comportamento nao documentado do Z80 que nao esteja implementado aqui, abra uma **issue** ou envie um **pull request** com:
+Se voce descobrir mais algum comportamento não documentado do Z80 que nao esteja implementado aqui, abra uma **issue** ou envie um **pull request** com:
 
 1. Opcode exato (4 bytes para DDCB/FDCB)
 2. Comportamento observado no hardware real (nao no emulador!)
@@ -185,9 +185,9 @@ Se voce descobrir mais algum comportamento nao documentado do Z80 que nao esteja
 
 ## 📄 Licenca
 
-Material **educacional**. Uso livre para fins didaticos, com atribuicao ao autor. Para uso comercial, entre em contato.
+Material **educacional**. Uso livre para fins didaticos, com atribuição ao autor. Para uso comercial, entre em contato.
 
 ---
 
-> _"O manual e o comeco da historia, nao o fim."_
+> _"O manual e o começo da historia, não o fim."_
 > — Todo programador de Z80 que ja testou um opcode "invalido" no hardware real.
