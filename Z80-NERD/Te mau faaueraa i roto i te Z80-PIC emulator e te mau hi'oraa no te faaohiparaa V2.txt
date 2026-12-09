@@ -1,0 +1,1627 @@
+================================================================================
+SET DI ISTRUZIONI DEL ZILOG Z80
+Guida di Riferimento Completa con Esempi Pratici — 244 Istruzioni + Estensioni
+Autore: Marcos Roberto Braga
+================================================================================
+
+Questo documento elenca tutte le istruzioni del processore Zilog Z80 implementate
+nell'emulatore Z80-PIC. La lista copre:
+
+  • Istruzioni base (senza prefisso)
+  • Istruzioni con prefisso CB (Bit Instructions)
+  • Istruzioni con prefisso ED (Extended Instructions)
+  • Istruzioni con prefisso DD (IX)
+  • Istruzioni con prefisso FD (IY)
+  • Istruzioni con prefisso DDCB (IX+d) — bit instructions su memoria indicizzata
+  • Istruzioni con prefisso FDCB (IY+d) — bit instructions su memoria indicizzata
+
+Oltre alla descrizione, ogni istruzione ha un breve esempio di codice Assembly
+per facilitare la comprensione didattica.
+
+Totale: 244 istruzioni + tutte le estensioni (incluse quelle non documentate).
+
+--------------------------------------------------------------------------------
+LEGENDA
+--------------------------------------------------------------------------------
+
+r   = registro a 8 bit (A, B, C, D, E, H, L)
+rr  = coppia di registri a 16 bit (BC, DE, HL, SP, IX, IY)
+n   = valore immediato a 8 bit
+nn  = valore immediato a 16 bit (little-endian: byte basso prima)
+cc  = condizione (NZ, Z, NC, C, PO, PE, P, M)
+e   = spostamento relativo a 8 bit (con segno)
+(rr)= indirizzo indiretto tramite coppia di registri
+(nn)= indirizzo assoluto a 16 bit
+b   = numero di bit (0 a 7)
+d   = spostamento con segno (-128 a +127)
+
+Note sugli opcode:
+1. r = codice del registro: B=0, C=1, D=2, E=3, H=4, L=5, (HL)=6, A=7
+2. rr = codice della coppia: BC=0, DE=1, HL=2, SP=3
+3. cc = codice della condizione: NZ=0, Z=1, NC=2, C=3, PO=4, PE=5, P=6, M=7
+4. b = numero di bit (0 a 7)
+5. d = spostamento con segno (-128 a +127)
+6. n = valore immediato a 8 bit
+7. nn = valore immediato a 16 bit (little-endian)
+8. +r*, +rr*, +cc* = addizione all'opcode base
+
+--------------------------------------------------------------------------------
+1. ISTRUZIONI DI CARICAMENTO (LD)
+--------------------------------------------------------------------------------
+
+LD r,n              06+r*8,n        Carica registro con valore immediato
+Esempio:
+    LD A, 55h       ; Carica il valore 55h nell'accumulatore A
+    LD B, 0FFh      ; Carica il valore FFh nel registro B
+
+LD r,r              40+r1*8+r2      Copia tra registri
+Esempio:
+    LD A, B         ; Copia il valore di B in A
+    LD H, L         ; Copia il valore di L in H
+
+LD rr,nn            01+rr*16,nn     Carica coppia con valore a 16 bit
+Esempio:
+    LD HL, 8000h    ; Carica l'indirizzo 8000h in HL
+    LD DE, 1234h    ; Carica il valore 1234h in DE
+
+LD A,(rr)           0A+rr*16        Carica A da memoria indiretta
+Esempio:
+    LD A, (HL)      ; Carica A con il valore puntato da HL
+    LD A, (BC)      ; Carica A con il valore puntato da BC
+
+LD (rr),A           02+rr*16        Memorizza A in memoria indiretta
+Esempio:
+    LD (HL), A      ; Memorizza A nella memoria puntata da HL
+    LD (DE), A      ; Memorizza A nella memoria puntata da DE
+
+LD A,(nn)           3A,nn           Carica A da memoria assoluta
+Esempio:
+    LD A, (8000h)   ; Carica A con il valore nella posizione 8000h
+
+LD (nn),A           32,nn           Memorizza A in memoria assoluta
+Esempio:
+    LD (8000h), A   ; Memorizza A nella posizione 8000h
+
+LD (nn),HL          22,nn           Memorizza HL in memoria assoluta
+Esempio:
+    LD (8000h), HL  ; Memorizza la coppia HL all'indirizzo 8000h
+
+LD HL,(nn)          2A,nn           Carica HL da memoria assoluta
+Esempio:
+    LD HL, (8000h)  ; Carica HL dall'indirizzo 8000h
+
+LD SP,HL            F9              Copia HL in SP
+Esempio:
+    LD SP, HL       ; Inizializza lo stack (SP) con il valore di HL
+
+LD SP,IX            DD F9           Copia IX in SP
+Esempio:
+    LD SP, IX       ; Inizializza lo stack (SP) con il valore di IX
+
+LD SP,IY            FD F9           Copia IY in SP
+Esempio:
+    LD SP, IY       ; Inizializza lo stack (SP) con il valore di IY
+
+LD IX,nn            DD 21,nn        Carica IX con valore a 16 bit
+Esempio:
+    LD IX, 8000h    ; Carica l'indirizzo 8000h nel registro IX
+
+LD IY,nn            FD 21,nn        Carica IY con valore a 16 bit
+Esempio:
+    LD IY, 8000h    ; Carica l'indirizzo 8000h nel registro IY
+
+LD (HL),n           36,n            Carica memoria (HL) con valore immediato
+Esempio:
+    LD (HL), 55h    ; Memorizza 55h nella memoria puntata da HL
+
+LD (IX+d),n         DD 36,d,n       Carica memoria (IX+d) con valore immediato
+Esempio:
+    LD (IX+2), 55h  ; Memorizza 55h in (IX + 2)
+
+LD (IY+d),n         FD 36,d,n       Carica memoria (IY+d) con valore immediato
+Esempio:
+    LD (IY-1), 55h  ; Memorizza 55h in (IY - 1)
+
+LD r,(IX+d)         DD 46+r*8,d     Carica registro da memoria (IX+d)
+Esempio:
+    LD A, (IX+3)    ; Carica A con il valore in (IX + 3)
+    LD B, (IX-2)    ; Carica B con il valore in (IX - 2)
+
+LD r,(IY+d)         FD 46+r*8,d     Carica registro da memoria (IY+d)
+Esempio:
+    LD C, (IY+1)    ; Carica C con il valore in (IY + 1)
+
+LD (IX+d),r         DD 70+r,d       Memorizza registro in memoria (IX+d)
+Esempio:
+    LD (IX+0), A    ; Memorizza A in (IX + 0)
+
+LD (IY+d),r         FD 70+r,d       Memorizza registro in memoria (IY+d)
+Esempio:
+    LD (IY+4), B    ; Memorizza B in (IY + 4)
+
+LD A,(IX+d)         DD 7E,d         Carica A da memoria (IX+d)
+Esempio:
+    LD A, (IX+5)    ; Carica A con il valore in (IX + 5)
+
+LD A,(IY+d)         FD 7E,d         Carica A da memoria (IY+d)
+Esempio:
+    LD A, (IY-3)    ; Carica A con il valore in (IY - 3)
+
+LD (IX+d),A         DD 77,d         Memorizza A in memoria (IX+d)
+Esempio:
+    LD (IX+1), A    ; Memorizza A in (IX + 1)
+
+LD (IY+d),A         FD 77,d         Memorizza A in memoria (IY+d)
+Esempio:
+    LD (IY+2), A    ; Memorizza A in (IY + 2)
+
+LD IX,HL            DD 60,DD 69     Copia HL in IX (non è un'istruzione ufficiale dello Z80, ma implementata)
+Esempio:
+    LD IX, HL       ; Copia il valore di HL in IX
+
+LD HL,IX            DD 66,DD 6F     Copia IX in HL (non è un'istruzione ufficiale dello Z80, ma implementata)
+Esempio:
+    LD HL, IX       ; Copia il valore di IX in HL
+
+--------------------------------------------------------------------------------
+2. ISTRUZIONI ARITMETICHE
+--------------------------------------------------------------------------------
+
+ADD A,r             80+r            Somma registro ad A
+Esempio:
+    ADD A, B        ; Somma il valore di B all'accumulatore A
+    ADD A, C        ; Somma il valore di C all'accumulatore A
+
+ADD A,n             C6,n            Somma valore immediato ad A
+Esempio:
+    ADD A, 10h      ; Somma il valore 10h all'accumulatore A
+
+ADD A,(HL)          86              Somma memoria (HL) ad A
+Esempio:
+    ADD A, (HL)     ; Somma il valore puntato da HL ad A
+
+ADC A,r             88+r            Somma con carry
+Esempio:
+    ADC A, B        ; Somma B ad A, incluso il Carry (C)
+
+ADC A,n             CE,n            Somma immediato con carry
+Esempio:
+    ADC A, 01h      ; Somma 01h ad A, incluso il Carry
+
+ADC A,(HL)          8E              Somma memoria (HL) con carry
+Esempio:
+    ADC A, (HL)     ; Somma (HL) ad A, incluso il Carry
+
+SUB A,r             90+r            Sottrae registro da A
+Esempio:
+    SUB B           ; Sottrae B da A (A = A - B)
+
+SUB A,n             D6,n            Sottrae valore immediato da A
+Esempio:
+    SUB 05h         ; Sottrae 05h da A
+
+SUB (HL)            96              Sottrae memoria (HL) da A
+Esempio:
+    SUB (HL)        ; Sottrae il valore in (HL) da A
+
+SBC A,r             98+r            Sottrae con carry
+Esempio:
+    SBC A, B        ; Sottrae B e il Carry da A (A = A - B - C)
+
+SBC A,n             DE,n            Sottrae immediato con carry
+Esempio:
+    SBC A, 00h      ; Sottrae il Carry da A (A = A - 0 - C)
+
+SBC A,(HL)          9E              Sottrae memoria (HL) con carry
+Esempio:
+    SBC A, (HL)     ; Sottrae (HL) e il Carry da A
+
+AND A,r             A0+r            AND logico con registro
+Esempio:
+    AND B           ; A = A AND B (operazione logica AND)
+
+AND A,n             E6,n            AND logico con immediato
+Esempio:
+    AND 0Fh         ; A = A AND 0Fh (maschera i 4 bit bassi)
+
+AND (HL)            A6              AND logico con memoria (HL)
+Esempio:
+    AND (HL)        ; A = A AND (HL)
+
+OR A,r              B0+r            OR logico con registro
+Esempio:
+    OR C            ; A = A OR C (operazione logica OR)
+
+OR A,n              F6,n            OR logico con immediato
+Esempio:
+    OR 80h          ; A = A OR 80h (forza il bit 7 a 1)
+
+OR (HL)             B6              OR logico con memoria (HL)
+Esempio:
+    OR (HL)         ; A = A OR (HL)
+
+XOR A,r             A8+r            XOR logico con registro
+Esempio:
+    XOR A           ; Azzera l'accumulatore A (A = A XOR A)
+
+XOR A,n             EE,n            XOR logico con immediato
+Esempio:
+    XOR 0FFh        ; Inverte tutti i bit di A
+
+XOR (HL)            AE              XOR logico con memoria (HL)
+Esempio:
+    XOR (HL)        ; A = A XOR (HL)
+
+CP A,r              B8+r            Confronta con registro
+Esempio:
+    CP B            ; Confronta A con B (aggiorna i flag, non modifica A)
+
+CP A,n              FE,n            Confronta con valore immediato
+Esempio:
+    CP 0Ah          ; Confronta A con 0Ah
+
+CP (HL)             BE              Confronta con memoria (HL)
+Esempio:
+    CP (HL)         ; Confronta A con il valore in (HL)
+
+DAA                 27              Aggiustamento decimale dell'accumulatore
+Esempio:
+    DAA             ; Aggiusta A dopo un'addizione/sottrazione BCD
+
+NEG                 ED 44           Negazione (complemento a 2)
+Esempio:
+    NEG             ; A = -A (inverte il segno di A)
+
+--------------------------------------------------------------------------------
+3. INCREMENTO E DECREMENTO
+--------------------------------------------------------------------------------
+
+INC r               04+r*8          Incrementa registro a 8 bit
+Esempio:
+    INC A           ; A = A + 1
+    INC B           ; B = B + 1
+
+DEC r               05+r*8          Decrementa registro a 8 bit
+Esempio:
+    DEC C           ; C = C - 1
+    DEC L           ; L = L - 1
+
+INC rr              03+rr*16        Incrementa coppia a 16 bit
+Esempio:
+    INC HL          ; HL = HL + 1
+    INC BC          ; BC = BC + 1
+
+DEC rr              0B+rr*16        Decrementa coppia a 16 bit
+Esempio:
+    DEC DE          ; DE = DE - 1
+    DEC SP          ; SP = SP - 1
+
+INC (HL)            34              Incrementa memoria (HL)
+Esempio:
+    INC (HL)        ; (HL) = (HL) + 1
+
+DEC (HL)            35              Decrementa memoria (HL)
+Esempio:
+    DEC (HL)        ; (HL) = (HL) - 1
+
+INC IX              DD 23           Incrementa IX
+Esempio:
+    INC IX          ; IX = IX + 1
+
+DEC IX              DD 2B           Decrementa IX
+Esempio:
+    DEC IX          ; IX = IX - 1
+
+INC IY              FD 23           Incrementa IY
+Esempio:
+    INC IY          ; IY = IY + 1
+
+DEC IY              FD 2B           Decrementa IY
+Esempio:
+    DEC IY          ; IY = IY - 1
+
+--------------------------------------------------------------------------------
+4. ISTRUZIONI A 16 BIT
+--------------------------------------------------------------------------------
+
+ADD HL,rr           09+rr*16        Somma coppia a HL
+Esempio:
+    ADD HL, BC      ; HL = HL + BC
+    ADD HL, DE      ; HL = HL + DE
+
+ADD HL,BC           09              Somma BC a HL
+Esempio:
+    ADD HL, BC      ; HL = HL + BC
+
+ADD HL,DE           19              Somma DE a HL
+Esempio:
+    ADD HL, DE      ; HL = HL + DE
+
+ADD HL,HL           29              Somma HL a HL (raddoppia)
+Esempio:
+    ADD HL, HL      ; HL = HL + HL (equivalente a moltiplicare per 2)
+
+ADD HL,SP           39              Somma SP a HL
+Esempio:
+    ADD HL, SP      ; HL = HL + SP
+
+ADD IX,rr           DD 09+rr*16     Somma coppia a IX
+Esempio:
+    ADD IX, BC      ; IX = IX + BC
+
+ADD IY,rr           FD 09+rr*16     Somma coppia a IY
+Esempio:
+    ADD IY, DE      ; IY = IY + DE
+
+ADC HL,rr           ED 4A+rr*16     Somma coppia a HL con carry
+Esempio:
+    ADC HL, BC      ; HL = HL + BC + Carry
+
+SBC HL,rr           ED 42+rr*16     Sottrae coppia da HL con carry
+Esempio:
+    SBC HL, DE      ; HL = HL - DE - Carry
+
+ADC HL,BC           ED 4A           Somma BC a HL con carry
+Esempio:
+    ADC HL, BC      ; HL = HL + BC + Carry
+
+ADC HL,DE           ED 5A           Somma DE a HL con carry
+Esempio:
+    ADC HL, DE      ; HL = HL + DE + Carry
+
+ADC HL,HL           ED 6A           Somma HL a HL con carry
+Esempio:
+    ADC HL, HL      ; HL = HL + HL + Carry
+
+ADC HL,SP           ED 7A           Somma SP a HL con carry
+Esempio:
+    ADC HL, SP      ; HL = HL + SP + Carry
+
+SBC HL,BC           ED 42           Sottrae BC da HL con carry
+Esempio:
+    SBC HL, BC      ; HL = HL - BC - Carry
+
+SBC HL,DE           ED 52           Sottrae DE da HL con carry
+Esempio:
+    SBC HL, DE      ; HL = HL - DE - Carry
+
+SBC HL,HL           ED 62           Sottrae HL da HL con carry
+Esempio:
+    SBC HL, HL      ; HL = HL - HL - Carry
+
+SBC HL,SP           ED 72           Sottrae SP da HL con carry
+Esempio:
+    SBC HL, SP      ; HL = HL - SP - Carry
+
+--------------------------------------------------------------------------------
+5. ROTAZIONI E SCORRIMENTI
+--------------------------------------------------------------------------------
+
+RLCA                07              Rotazione circolare a sinistra di A
+Esempio:
+    RLCA            ; Il bit 7 va nel Carry e nel bit 0
+
+RRCA                0F              Rotazione circolare a destra di A
+Esempio:
+    RRCA            ; Il bit 0 va nel Carry e nel bit 7
+
+RLA                 17              Rotazione a sinistra di A attraverso il carry
+Esempio:
+    RLA             ; Il Carry vecchio entra nel bit 0, il bit 7 va nel Carry
+
+RRA                 1F              Rotazione a destra di A attraverso il carry
+Esempio:
+    RRA             ; Il Carry vecchio entra nel bit 7, il bit 0 va nel Carry
+
+RLC r               CB 00+r         Rotazione circolare a sinistra (prefisso CB)
+Esempio:
+    RLC B           ; Ruota il registro B a sinistra
+
+RRC r               CB 08+r         Rotazione circolare a destra (prefisso CB)
+Esempio:
+    RRC C           ; Ruota il registro C a destra
+
+RL r                CB 10+r         Rotazione a sinistra attraverso il carry (CB)
+Esempio:
+    RL D            ; Ruota D a sinistra attraverso il Carry
+
+RR r                CB 18+r         Rotazione a destra attraverso il carry (CB)
+Esempio:
+    RR E            ; Ruota E a destra attraverso il Carry
+
+SLA r               CB 20+r         Scorrimento aritmetico a sinistra (CB)
+Esempio:
+    SLA H           ; Scorre H a sinistra (equivalente a moltiplicare per 2)
+
+SRA r               CB 28+r         Scorrimento aritmetico a destra (CB)
+Esempio:
+    SRA L           ; Scorre L a destra mantenendo il segno (bit 7)
+
+SRL r               CB 38+r         Scorrimento logico a destra (CB)
+Esempio:
+    SRL A           ; Scorre A a destra (entra 0 nel bit 7)
+
+RLD                 ED 6F           Rotazione decimale a sinistra
+Esempio:
+    RLD             ; Ruota i nibble tra A e (HL) a sinistra
+
+RRD                 ED 67           Rotazione decimale a destra
+Esempio:
+    RRD             ; Ruota i nibble tra A e (HL) a destra
+
+--------------------------------------------------------------------------------
+6. ISTRUZIONI DI SALTO
+--------------------------------------------------------------------------------
+
+JP nn               C3,nn           Salto assoluto
+Esempio:
+    JP 0100h        ; Salta incondizionatamente all'indirizzo 0100h
+
+JP cc,nn            C2+cc*8,nn      Salto condizionale assoluto (8 condizioni)
+Esempio:
+    JP NZ, 0100h    ; Salta a 0100h se il flag Zero (Z) è 0
+    JP C, 0200h     ; Salta a 0200h se il flag Carry (C) è 1
+
+JP NZ,nn            C2,nn           Salto se non zero
+Esempio:
+    JP NZ, 8000h    ; Salta a 8000h se Z = 0
+
+JP Z,nn             CA,nn           Salto se zero
+Esempio:
+    JP Z, 8000h     ; Salta a 8000h se Z = 1
+
+JP NC,nn            D2,nn           Salto se non carry
+Esempio:
+    JP NC, 8000h    ; Salta a 8000h se C = 0
+
+JP C,nn             DA,nn           Salto se carry
+Esempio:
+    JP C, 8000h     ; Salta a 8000h se C = 1
+
+JP PO,nn            E2,nn           Salto se parità dispari
+Esempio:
+    JP PO, 8000h    ; Salta se Parità/Overflow è dispari
+
+JP PE,nn            EA,nn           Salto se parità pari
+Esempio:
+    JP PE, 8000h    ; Salta se Parità/Overflow è pari
+
+JP P,nn             F2,nn           Salto se positivo
+Esempio:
+    JP P, 8000h     ; Salta se il flag Segno (S) è 0
+
+JP M,nn             FA,nn           Salto se negativo
+Esempio:
+    JP M, 8000h     ; Salta se il flag Segno (S) è 1
+
+JR e                18,e            Salto relativo
+Esempio:
+    JR 05h          ; Salta 5 byte in avanti (relativo al PC)
+
+JR cc,e             20+cc*8,e       Salto relativo condizionale (4 condizioni)
+Esempio:
+    JR NZ, 05h      ; Salta 5 byte se Z = 0
+
+JR NZ,e             20,e            Salto relativo se non zero
+Esempio:
+    JR NZ, loop     ; Salta all'etichetta 'loop' se Z = 0
+
+JR Z,e              28,e            Salto relativo se zero
+Esempio:
+    JR Z, fim       ; Salta a 'fim' se Z = 1
+
+JR NC,e             30,e            Salto relativo se non carry
+Esempio:
+    JR NC, continua ; Salta a 'continua' se C = 0
+
+JR C,e              38,e            Salto relativo se carry
+Esempio:
+    JR C, erro      ; Salta a 'erro' se C = 1
+
+JP (HL)             E9              Salto indiretto tramite HL
+Esempio:
+    JP (HL)         ; Salta all'indirizzo contenuto in HL
+
+JP (IX)             DD E9           Salto indiretto tramite IX
+Esempio:
+    JP (IX)         ; Salta all'indirizzo contenuto in IX
+
+JP (IY)             FD E9           Salto indiretto tramite IY
+Esempio:
+    JP (IY)         ; Salta all'indirizzo contenuto in IY
+
+DJNZ e              10,e            Decrementa B e salta se non zero
+Esempio:
+    DJNZ loop       ; B = B - 1; se B != 0, salta a 'loop'
+
+--------------------------------------------------------------------------------
+7. ISTRUZIONI DI CHIAMATA
+--------------------------------------------------------------------------------
+
+CALL nn             CD,nn           Chiamata a sottoprogramma
+Esempio:
+    CALL 0100h      ; Impila il PC e salta al sottoprogramma a 0100h
+
+CALL cc,nn          C4+cc*8,nn      Chiamata condizionale (8 condizioni)
+Esempio:
+    CALL NZ, 0100h  ; Chiama il sottoprogramma se Z = 0
+
+CALL NZ,nn          C4,nn           Chiamata se non zero
+Esempio:
+    CALL NZ, rotina ; Chiama 'rotina' se Z = 0
+
+CALL Z,nn           CC,nn           Chiamata se zero
+Esempio:
+    CALL Z, rotina  ; Chiama 'rotina' se Z = 1
+
+CALL NC,nn          D4,nn           Chiamata se non carry
+Esempio:
+    CALL NC, rotina ; Chiama 'rotina' se C = 0
+
+CALL C,nn           DC,nn           Chiamata se carry
+Esempio:
+    CALL C, rotina  ; Chiama 'rotina' se C = 1
+
+CALL PO,nn          E4,nn           Chiamata se parità dispari
+Esempio:
+    CALL PO, rotina ; Chiama se Parità/Overflow è dispari
+
+CALL PE,nn          EC,nn           Chiamata se parità pari
+Esempio:
+    CALL PE, rotina ; Chiama se Parità/Overflow è pari
+
+CALL P,nn           F4,nn           Chiamata se positivo
+Esempio:
+    CALL P, rotina  ; Chiama 'rotina' se il flag Segno (S) è 0
+
+CALL M,nn           FC,nn           Chiamata se negativo
+Esempio:
+    CALL M, rotina  ; Chiama 'rotina' se il flag Segno (S) è 1
+
+--------------------------------------------------------------------------------
+8. ISTRUZIONI DI RITORNO
+--------------------------------------------------------------------------------
+
+RET                 C9              Ritorno da sottoprogramma
+Esempio:
+    RET             ; Estrae il PC e ritorna all'indirizzo salvato
+
+RET cc              C0+cc*8         Ritorno condizionale (8 condizioni)
+Esempio:
+    RET NZ          ; Ritorna se il flag Zero (Z) è 0
+
+RET NZ              C0              Ritorno se non zero
+Esempio:
+    RET NZ          ; Ritorna se Z = 0
+
+RET Z               C8              Ritorno se zero
+Esempio:
+    RET Z           ; Ritorna se Z = 1
+
+RET NC              D0              Ritorno se non carry
+Esempio:
+    RET NC          ; Ritorna se C = 0
+
+RET C               D8              Ritorno se carry
+Esempio:
+    RET C           ; Ritorna se C = 1
+
+RET PO              E0              Ritorno se parità dispari
+Esempio:
+    RET PO          ; Ritorna se Parità/Overflow è dispari
+
+RET PE              E8              Ritorno se parità pari
+Esempio:
+    RET PE          ; Ritorna se Parità/Overflow è pari
+
+RET P               F0              Ritorno se positivo
+Esempio:
+    RET P           ; Ritorna se il flag Segno (S) è 0
+
+RET M               F8              Ritorno se negativo
+Esempio:
+    RET M           ; Ritorna se il flag Segno (S) è 1
+
+RETI                ED 4D           Ritorno da interrupt
+Esempio:
+    RETI            ; Ritorna da interrupt e riabilita IFF1
+
+RETN                ED 45           Ritorno da NMI
+Esempio:
+    RETN            ; Ritorna da NMI e ripristina IFF1 da IFF2
+
+--------------------------------------------------------------------------------
+9. ISTRUZIONI DI PILA (STACK)
+--------------------------------------------------------------------------------
+
+PUSH rr             C5+rr*16        Impila coppia
+Esempio:
+    PUSH BC         ; Impila la coppia BC nello stack (SP = SP - 2)
+
+PUSH AF             F5              Impila AF
+Esempio:
+    PUSH AF         ; Salva accumulatore e flag nello stack
+
+PUSH BC             C5              Impila BC
+Esempio:
+    PUSH BC         ; Salva la coppia BC nello stack
+
+PUSH DE             D5              Impila DE
+Esempio:
+    PUSH DE         ; Salva la coppia DE nello stack
+
+PUSH HL             E5              Impila HL
+Esempio:
+    PUSH HL         ; Salva la coppia HL nello stack
+
+PUSH IX             DD E5           Impila IX
+Esempio:
+    PUSH IX         ; Salva il registro IX nello stack
+
+PUSH IY             FD E5           Impila IY
+Esempio:
+    PUSH IY         ; Salva il registro IY nello stack
+
+POP rr              C1+rr*16        Estrae coppia
+Esempio:
+    POP BC          ; Recupera la coppia BC dallo stack (SP = SP + 2)
+
+POP AF              F1              Estrae AF
+Esempio:
+    POP AF          ; Ripristina accumulatore e flag dallo stack
+
+POP BC              C1              Estrae BC
+Esempio:
+    POP BC          ; Recupera la coppia BC dallo stack
+
+POP DE              D1              Estrae DE
+Esempio:
+    POP DE          ; Recupera la coppia DE dallo stack
+
+POP HL              E1              Estrae HL
+Esempio:
+    POP HL          ; Recupera la coppia HL dallo stack
+
+POP IX              DD E1           Estrae IX
+Esempio:
+    POP IX          ; Recupera il registro IX dallo stack
+
+POP IY              FD E1           Estrae IY
+Esempio:
+    POP IY          ; Recupera il registro IY dallo stack
+
+EX (SP),HL          E3              Scambia HL con la cima dello stack
+Esempio:
+    EX (SP), HL     ; Scambia HL con i 2 byte in cima allo stack
+
+EX (SP),IX          DD E3           Scambia IX con la cima dello stack
+Esempio:
+    EX (SP), IX     ; Scambia IX con i 2 byte in cima allo stack
+
+EX (SP),IY          FD E3           Scambia IY con la cima dello stack
+Esempio:
+    EX (SP), IY     ; Scambia IY con i 2 byte in cima allo stack
+
+--------------------------------------------------------------------------------
+10. ISTRUZIONI DI INGRESSO/USCITA (I/O)
+--------------------------------------------------------------------------------
+
+IN A,(n)            DB,n            Ingresso in A da porta
+Esempio:
+    IN A, (10h)     ; Legge il valore dalla porta I/O 10h nell'accumulatore A
+
+IN r,(C)            ED 40+r*8       Ingresso in registro tramite C
+Esempio:
+    IN B, (C)       ; Legge dalla porta puntata da C in B
+
+IN B,(C)            ED 40           Ingresso in B tramite C
+Esempio:
+    IN B, (C)       ; Legge dalla porta puntata da C in B
+
+IN C,(C)            ED 48           Ingresso in C tramite C
+Esempio:
+    IN C, (C)       ; Legge dalla porta puntata da C in C
+
+IN D,(C)            ED 50           Ingresso in D tramite C
+Esempio:
+    IN D, (C)       ; Legge dalla porta puntata da C in D
+
+IN E,(C)            ED 58           Ingresso in E tramite C
+Esempio:
+    IN E, (C)       ; Legge dalla porta puntata da C in E
+
+IN H,(C)            ED 60           Ingresso in H tramite C
+Esempio:
+    IN H, (C)       ; Legge dalla porta puntata da C in H
+
+IN L,(C)            ED 68           Ingresso in L tramite C
+Esempio:
+    IN L, (C)       ; Legge dalla porta puntata da C in L
+
+IN A,(C)            ED 78           Ingresso in A tramite C
+Esempio:
+    IN A, (C)       ; Legge dalla porta puntata da C in A
+
+OUT (n),A           D3,n            Uscita di A verso porta
+Esempio:
+    OUT (01h), A    ; Invia il valore di A alla porta I/O 01h
+
+OUT (C),r           ED 41+r*8       Uscita di registro tramite C
+Esempio:
+    OUT (C), B      ; Invia il valore di B alla porta puntata da C
+
+OUT (C),B           ED 41           Uscita di B tramite C
+Esempio:
+    OUT (C), B      ; Invia il valore di B alla porta puntata da C
+
+OUT (C),C           ED 49           Uscita di C tramite C
+Esempio:
+    OUT (C), C      ; Invia il valore di C alla porta puntata da C
+
+OUT (C),D           ED 51           Uscita di D tramite C
+Esempio:
+    OUT (C), D      ; Invia il valore di D alla porta puntata da C
+
+OUT (C),E           ED 59           Uscita di E tramite C
+Esempio:
+    OUT (C), E      ; Invia il valore di E alla porta puntata da C
+
+OUT (C),H           ED 61           Uscita di H tramite C
+Esempio:
+    OUT (C), H      ; Invia il valore di H alla porta puntata da C
+
+OUT (C),L           ED 69           Uscita di L tramite C
+Esempio:
+    OUT (C), L      ; Invia il valore di L alla porta puntata da C
+
+OUT (C),A           ED 79           Uscita di A tramite C
+Esempio:
+    OUT (C), A      ; Invia il valore di A alla porta puntata da C
+
+INI                 ED A2           Ingresso e incremento
+Esempio:
+    INI             ; Legge dalla porta (C), memorizza in (HL), HL++ e B--
+
+INIR                ED B2           Ingresso, incremento e ripetizione
+Esempio:
+    INIR            ; Ripete INI fino a B = 0
+
+IND                 ED AA           Ingresso e decremento
+Esempio:
+    IND             ; Legge dalla porta (C), memorizza in (HL), HL-- e B--
+
+INDR                ED BA           Ingresso, decremento e ripetizione
+Esempio:
+    INDR            ; Ripete IND fino a B = 0
+
+OUTI                ED A3           Uscita e incremento
+Esempio:
+    OUTI            ; Invia (HL) alla porta (C), HL++ e B--
+
+OTIR                ED B3           Uscita, incremento e ripetizione
+Esempio:
+    OTIR            ; Ripete OUTI fino a B = 0
+
+OUTD                ED AB           Uscita e decremento
+Esempio:
+    OUTD            ; Invia (HL) alla porta (C), HL-- e B--
+
+OTDR                ED BB           Uscita, decremento e ripetizione
+Esempio:
+    OTDR            ; Ripete OUTD fino a B = 0
+
+--------------------------------------------------------------------------------
+11. ISTRUZIONI DI BLOCCO
+--------------------------------------------------------------------------------
+
+LDI                 ED A0           Carica e incrementa
+Esempio:
+    LDI             ; Copia (HL) in (DE), HL++, DE++ e BC--
+
+LDIR                ED B0           Carica, incrementa e ripete
+Esempio:
+    LDIR            ; Ripete LDI fino a BC = 0 (copia di blocco)
+
+LDD                 ED A8           Carica e decrementa
+Esempio:
+    LDD             ; Copia (HL) in (DE), HL--, DE-- e BC--
+
+LDDR                ED B8           Carica, decrementa e ripete
+Esempio:
+    LDDR            ; Ripete LDD fino a BC = 0 (copia inversa)
+
+CPI                 ED A1           Confronta e incrementa
+Esempio:
+    CPI             ; Confronta A con (HL), HL++ e BC--
+
+CPIR                ED B1           Confronta, incrementa e ripete
+Esempio:
+    CPIR            ; Ripete CPI fino a BC=0 o uguaglianza trovata (Z=1)
+
+CPD                 ED A9           Confronta e decrementa
+Esempio:
+    CPD             ; Confronta A con (HL), HL-- e BC--
+
+CPDR                ED B9           Confronta, decrementa e ripete
+Esempio:
+    CPDR            ; Ripete CPD fino a BC=0 o uguaglianza trovata (Z=1)
+
+--------------------------------------------------------------------------------
+12. ISTRUZIONI VARIE
+--------------------------------------------------------------------------------
+
+EX DE,HL            EB              Scambia DE con HL
+Esempio:
+    EX DE, HL       ; Scambia i valori delle coppie DE e HL
+
+EX AF,AF'           08              Scambia AF con AF'
+Esempio:
+    EX AF, AF'      ; Scambia accumulatore/flag con i registri alternativi
+
+EXX                 D9              Scambia registri alternativi
+Esempio:
+    EXX             ; Scambia BC, DE e HL con BC', DE' e HL'
+
+CPL                 2F              Complementa A (NOT)
+Esempio:
+    CPL             ; Inverte tutti i bit dell'accumulatore A
+
+NEG                 ED 44           Negazione di A (complemento a 2)
+Esempio:
+    NEG             ; A = -A (inverte il segno dell'accumulatore)
+
+CCF                 3F              Complementa il flag carry
+Esempio:
+    CCF             ; Inverte il valore del Carry (C = NOT C)
+
+SCF                 37              Imposta il flag carry
+Esempio:
+    SCF             ; Forza il Carry a 1 (C = 1)
+
+NOP                 00              Nessuna operazione
+Esempio:
+    NOP             ; Consuma 4 cicli di clock senza fare nulla
+
+HALT                76              Ferma la CPU
+Esempio:
+    HALT            ; Ferma la CPU fino a quando arriva un interrupt
+
+DI                  F3              Disabilita gli interrupt
+Esempio:
+    DI              ; Disabilita gli interrupt mascherabili (IFF1 = 0)
+
+EI                  FB              Abilita gli interrupt
+Esempio:
+    EI              ; Abilita gli interrupt mascherabili (IFF1 = 1)
+
+--------------------------------------------------------------------------------
+13. ISTRUZIONI CON PREFISSO CB (BIT)
+--------------------------------------------------------------------------------
+
+RLC r               CB 00+r         Rotazione circolare a sinistra
+Esempio:
+    RLC B           ; Ruota B a sinistra (bit 7 va nel bit 0 e nel Carry)
+
+RRC r               CB 08+r         Rotazione circolare a destra
+Esempio:
+    RRC C           ; Ruota C a destra (bit 0 va nel bit 7 e nel Carry)
+
+RL r                CB 10+r         Rotazione a sinistra attraverso il carry
+Esempio:
+    RL D            ; Ruota D a sinistra attraverso il Carry
+
+RR r                CB 18+r         Rotazione a destra attraverso il carry
+Esempio:
+    RR E            ; Ruota E a destra attraverso il Carry
+
+SLA r               CB 20+r         Scorrimento aritmetico a sinistra
+Esempio:
+    SLA A           ; Scorre A a sinistra (equivalente ad A * 2)
+
+SRA r               CB 28+r         Scorrimento aritmetico a destra
+Esempio:
+    SRA B           ; Scorre B a destra mantenendo il segno (bit 7)
+
+SRL r               CB 38+r         Scorrimento logico a destra
+Esempio:
+    SRL C           ; Scorre C a destra (entra 0 nel bit 7)
+
+BIT b,r             CB 40+b*8+r     Testa bit
+Esempio:
+    BIT 7, A        ; Testa il bit 7 di A (imposta Z se è 0)
+
+SET b,r             CB C0+b*8+r     Imposta bit
+Esempio:
+    SET 0, B        ; Forza il bit 0 di B a 1
+
+RES b,r             CB 80+b*8+r     Azzera bit
+Esempio:
+    RES 3, C        ; Forza il bit 3 di C a 0
+
+BIT b,(HL)          CB 46+b*8       Testa bit in (HL)
+Esempio:
+    BIT 4, (HL)     ; Testa il bit 4 della memoria puntata da HL
+
+SET b,(HL)          CB C6+b*8       Imposta bit in (HL)
+Esempio:
+    SET 1, (HL)     ; Forza il bit 1 della memoria puntata da HL a 1
+
+RES b,(HL)          CB 86+b*8       Azzera bit in (HL)
+Esempio:
+    RES 5, (HL)     ; Forza il bit 5 della memoria puntata da HL a 0
+
+--------------------------------------------------------------------------------
+14. ISTRUZIONI CON PREFISSO ED (ESTESO)
+--------------------------------------------------------------------------------
+
+IN r,(C)            ED 40+r*8       Ingresso tramite C
+Esempio:
+    IN B, (C)       ; Legge dalla porta puntata da C in B
+
+OUT (C),r           ED 41+r*8       Uscita tramite C
+Esempio:
+    OUT (C), A      ; Invia A alla porta puntata da C
+
+INI                 ED A2           Ingresso e incremento
+Esempio:
+    INI             ; Legge (C) in (HL), HL++, B--
+
+INIR                ED B2           Ingresso, incremento e ripetizione
+Esempio:
+    INIR            ; Ripete INI fino a B = 0
+
+IND                 ED AA           Ingresso e decremento
+Esempio:
+    IND             ; Legge (C) in (HL), HL--, B--
+
+INDR                ED BA           Ingresso, decremento e ripetizione
+Esempio:
+    INDR            ; Ripete IND fino a B = 0
+
+OUTI                ED A3           Uscita e incremento
+Esempio:
+    OUTI            ; Invia (HL) a (C), HL++, B--
+
+OTIR                ED B3           Uscita, incremento e ripetizione
+Esempio:
+    OTIR            ; Ripete OUTI fino a B = 0
+
+OUTD                ED AB           Uscita e decremento
+Esempio:
+    OUTD            ; Invia (HL) a (C), HL--, B--
+
+OTDR                ED BB           Uscita, decremento e ripetizione
+Esempio:
+    OTDR            ; Ripete OUTD fino a B = 0
+
+NEG                 ED 44           Negazione
+Esempio:
+    NEG             ; A = -A
+
+RETI                ED 4D           Ritorno da interrupt
+Esempio:
+    RETI            ; Ritorna da interrupt (ripristina IFF1)
+
+RETN                ED 45           Ritorno da NMI
+Esempio:
+    RETN            ; Ritorna da NMI (ripristina IFF1 da IFF2)
+
+IM 0                ED 46           Modalità interrupt 0
+Esempio:
+    IM 0            ; Configura la modalità interrupt 0
+
+IM 1                ED 56           Modalità interrupt 1
+Esempio:
+    IM 1            ; Configura la modalità interrupt 1
+
+IM 2                ED 5E           Modalità interrupt 2
+Esempio:
+    IM 2            ; Configura la modalità interrupt 2
+
+LD A,I              ED 57           Carica A da I
+Esempio:
+    LD A, I         ; Copia il registro I nell'accumulatore A
+
+LD A,R              ED 5F           Carica A da R
+Esempio:
+    LD A, R         ; Copia il registro R nell'accumulatore A
+
+LD I,A              ED 47           Carica I da A
+Esempio:
+    LD I, A         ; Copia l'accumulatore A nel registro I
+
+LD R,A              ED 4F           Carica R da A
+Esempio:
+    LD R, A         ; Copia l'accumulatore A nel registro R
+
+LDI                 ED A0           Carica e incrementa
+Esempio:
+    LDI             ; Copia (HL) in (DE), HL++, DE++, BC--
+
+LDIR                ED B0           Carica, incrementa e ripete
+Esempio:
+    LDIR            ; Ripete LDI fino a BC = 0
+
+LDD                 ED A8           Carica e decrementa
+Esempio:
+    LDD             ; Copia (HL) in (DE), HL--, DE--, BC--
+
+LDDR                ED B8           Carica, decrementa e ripete
+Esempio:
+    LDDR            ; Ripete LDD fino a BC = 0
+
+CPI                 ED A1           Confronta e incrementa
+Esempio:
+    CPI             ; Confronta A con (HL), HL++, BC--
+
+CPIR                ED B1           Confronta, incrementa e ripete
+Esempio:
+    CPIR            ; Ripete CPI fino a BC=0 o A=(HL)
+
+CPD                 ED A9           Confronta e decrementa
+Esempio:
+    CPD             ; Confronta A con (HL), HL--, BC--
+
+CPDR                ED B9           Confronta, decrementa e ripete
+Esempio:
+    CPDR            ; Ripete CPD fino a BC=0 o A=(HL)
+
+RLD                 ED 6F           Rotazione decimale a sinistra
+Esempio:
+    RLD             ; Ruota i nibble tra A e (HL) a sinistra
+
+RRD                 ED 67           Rotazione decimale a destra
+Esempio:
+    RRD             ; Ruota i nibble tra A e (HL) a destra
+
+SBC A,r             98+r            Sottrae con carry
+Esempio:
+    SBC A, B        ; A = A - B - Carry
+
+SBC A,n             DE,n            Sottrae immediato con carry
+Esempio:
+    SBC A, 05h      ; A = A - 05h - Carry
+
+SBC A,(HL)          9E              Sottrae memoria (HL) con carry
+Esempio:
+    SBC A, (HL)     ; A = A - (HL) - Carry
+
+SBC HL,BC           ED 42           Sottrae BC da HL con carry
+Esempio:
+    SBC HL, BC      ; HL = HL - BC - Carry
+
+SBC HL,DE           ED 52           Sottrae DE da HL con carry
+Esempio:
+    SBC HL, DE      ; HL = HL - DE - Carry
+
+SBC HL,HL           ED 62           Sottrae HL da HL con carry
+Esempio:
+    SBC HL, HL      ; HL = HL - HL - Carry (risulta in -Carry)
+
+SBC HL,SP           ED 72           Sottrae SP da HL con carry
+Esempio:
+    SBC HL, SP      ; HL = HL - SP - Carry
+
+--------------------------------------------------------------------------------
+15. ISTRUZIONI CON PREFISSO DD (IX)
+--------------------------------------------------------------------------------
+
+LD IX,nn            DD 21,nn        Carica IX
+Esempio:
+    LD IX, 8000h    ; Carica 8000h in IX
+
+LD (nn),IX          DD 22,nn        Memorizza IX in memoria
+Esempio:
+    LD (8000h), IX  ; Memorizza IX all'indirizzo 8000h
+
+LD IX,(nn)          DD 2A,nn        Carica IX da memoria
+Esempio:
+    LD IX, (8000h)  ; Carica IX dall'indirizzo 8000h
+
+LD (IX+d),n         DD 36,d,n       Carica memoria (IX+d) con immediato
+Esempio:
+    LD (IX+2), 55h  ; Memorizza 55h in (IX + 2)
+
+LD r,(IX+d)         DD 46+r*8,d     Carica registro da (IX+d)
+Esempio:
+    LD A, (IX+1)    ; Carica A da (IX + 1)
+
+LD (IX+d),r         DD 70+r,d       Memorizza registro in (IX+d)
+Esempio:
+    LD (IX+3), B    ; Memorizza B in (IX + 3)
+
+INC IX              DD 23           Incrementa IX
+Esempio:
+    INC IX          ; IX = IX + 1
+
+DEC IX              DD 2B           Decrementa IX
+Esempio:
+    DEC IX          ; IX = IX - 1
+
+ADD IX,BC           DD 09           Somma BC a IX
+Esempio:
+    ADD IX, BC      ; IX = IX + BC
+
+ADD IX,DE           DD 19           Somma DE a IX
+Esempio:
+    ADD IX, DE      ; IX = IX + DE
+
+ADD IX,IX           DD 29           Somma IX a IX
+Esempio:
+    ADD IX, IX      ; IX = IX + IX
+
+ADD IX,SP           DD 39           Somma SP a IX
+Esempio:
+    ADD IX, SP      ; IX = IX + SP
+
+PUSH IX             DD E5           Impila IX
+Esempio:
+    PUSH IX         ; Salva IX nello stack
+
+POP IX              DD E1           Estrae IX
+Esempio:
+    POP IX          ; Recupera IX dallo stack
+
+EX (SP),IX          DD E3           Scambia IX con la cima dello stack
+Esempio:
+    EX (SP), IX     ; Scambia IX con la cima dello stack
+
+JP (IX)             DD E9           Salto indiretto tramite IX
+Esempio:
+    JP (IX)         ; Salta all'indirizzo in IX
+
+LD SP,IX            DD F9           Carica SP con IX
+Esempio:
+    LD SP, IX       ; SP = IX
+
+--------------------------------------------------------------------------------
+16. ISTRUZIONI CON PREFISSO FD (IY)
+--------------------------------------------------------------------------------
+
+LD IY,nn            FD 21,nn        Carica IY
+Esempio:
+    LD IY, 8000h    ; Carica 8000h in IY
+
+LD (nn),IY          FD 22,nn        Memorizza IY in memoria
+Esempio:
+    LD (8000h), IY  ; Memorizza IY all'indirizzo 8000h
+
+LD IY,(nn)          FD 2A,nn        Carica IY da memoria
+Esempio:
+    LD IY, (8000h)  ; Carica IY dall'indirizzo 8000h
+
+LD (IY+d),n         FD 36,d,n       Carica memoria (IY+d) con immediato
+Esempio:
+    LD (IY-1), 55h  ; Memorizza 55h in (IY - 1)
+
+LD r,(IY+d)         FD 46+r*8,d     Carica registro da (IY+d)
+Esempio:
+    LD C, (IY+2)    ; Carica C da (IY + 2)
+
+LD (IY+d),r         FD 70+r,d       Memorizza registro in (IY+d)
+Esempio:
+    LD (IY+4), D    ; Memorizza D in (IY + 4)
+
+INC IY              FD 23           Incrementa IY
+Esempio:
+    INC IY          ; IY = IY + 1
+
+DEC IY              FD 2B           Decrementa IY
+Esempio:
+    DEC IY          ; IY = IY - 1
+
+ADD IY,BC           FD 09           Somma BC a IY
+Esempio:
+    ADD IY, BC      ; IY = IY + BC
+
+ADD IY,DE           FD 19           Somma DE a IY
+Esempio:
+    ADD IY, DE      ; IY = IY + DE
+
+ADD IY,IY           FD 29           Somma IY a IY
+Esempio:
+    ADD IY, IY      ; IY = IY + IY
+
+ADD IY,SP           FD 39           Somma SP a IY
+Esempio:
+    ADD IY, SP      ; IY = IY + SP
+
+PUSH IY             FD E5           Impila IY
+Esempio:
+    PUSH IY         ; Salva IY nello stack
+
+POP IY              FD E1           Estrae IY
+Esempio:
+    POP IY          ; Recupera IY dallo stack
+
+EX (SP),IY          FD E3           Scambia IY con la cima dello stack
+Esempio:
+    EX (SP), IY     ; Scambia IY con la cima dello stack
+
+JP (IY)             FD E9           Salto indiretto tramite IY
+Esempio:
+    JP (IY)         ; Salta all'indirizzo in IY
+
+LD SP,IY            FD F9           Carica SP con IY
+Esempio:
+    LD SP, IY       ; SP = IY
+
+--------------------------------------------------------------------------------
+17. ISTRUZIONI CON PREFISSO DDCB (IX+d)
+--------------------------------------------------------------------------------
+
+Istruzioni di rotazione, test e manipolazione di bit che operano sul byte
+di memoria all'indirizzo (IX + d). Lo spostamento d è un valore con segno
+(-128 a +127). Il formato dell'opcode è DD CB d op (4 byte in totale).
+Implementato nell'emulatore tramite execute_ddcb() con prefix_active = 5.
+
+RLC (IX+d)          DD CB d 06      Rotazione circolare a sinistra in (IX+d)
+Esempio:
+    RLC (IX+5)      ; Ruota (IX+5) a sinistra circolare (bit 7 → C e bit 0)
+
+RRC (IX+d)          DD CB d 0E      Rotazione circolare a destra in (IX+d)
+Esempio:
+    RRC (IX+2)      ; Ruota (IX+2) a destra circolare (bit 0 → C e bit 7)
+
+RL (IX+d)           DD CB d 16      Rotazione a sinistra attraverso il carry
+Esempio:
+    RL (IX+1)       ; Ruota (IX+1) a sinistra via Carry
+                    ; Carry vecchio → bit 0 ; bit 7 → nuovo Carry
+
+RR (IX+d)           DD CB d 1E      Rotazione a destra attraverso il carry
+Esempio:
+    RR (IX-1)       ; Ruota (IX-1) a destra via Carry
+                    ; Carry vecchio → bit 7 ; bit 0 → nuovo Carry
+
+SLA (IX+d)          DD CB d 26      Scorrimento aritmetico a sinistra
+Esempio:
+    SLA (IX+3)      ; Scorre (IX+3) a sinistra (bit 7 → C, bit 0 = 0)
+                    ; Equivalente a moltiplicare il byte per 2
+
+SRA (IX+d)          DD CB d 2E      Scorrimento aritmetico a destra
+Esempio:
+    SRA (IX+4)      ; Scorre (IX+4) a destra preservando il segno (bit 7)
+                    ; Bit 0 → C
+
+SRL (IX+d)          DD CB d 3E      Scorrimento logico a destra
+Esempio:
+    SRL (IX+6)      ; Scorre (IX+6) a destra (0 entra nel bit 7, bit 0 → C)
+
+SLL (IX+d)          DD CB d 36      Scorrimento logico a sinistra
+Esempio:
+    SLL (IX+5)      ; Scorre (IX+5) a sinistra con bit 0 = 1
+                    ; Bit 7 → C — NON DOCUMENTATA da Zilog, ma reale
+
+BIT b,(IX+d)        DD CB d 46+b*8  Testa il bit b di (IX+d) (b = 0..7)
+Esempio:
+    BIT 4, (IX+2)   ; Testa il bit 4 di (IX+2) ; Z = 1 se bit = 0, Z = 0 se bit = 1
+
+RES b,(IX+d)        DD CB d 86+b*8  Azzera il bit b di (IX+d) (b = 0..7)
+Esempio:
+    RES 5, (IX+1)   ; Forza il bit 5 di (IX+1) a 0
+
+SET b,(IX+d)        DD CB d C6+b*8  Imposta il bit b di (IX+d) (b = 0..7)
+Esempio:
+    SET 0, (IX+3)   ; Forza il bit 0 di (IX+3) a 1
+
+Forme NON DOCUMENTATE (copia del risultato nel registro r, con r ≠ 6):
+
+RLC (IX+d),r        DD CB d 00+r    RLC in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,00h  ; RLC (IX+5) → B (opcode 00 = registro B)
+
+RRC (IX+d),r        DD CB d 08+r    RRC in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,09h  ; RRC (IX+5) → C (opcode 08+1 = 09)
+
+RL (IX+d),r         DD CB d 10+r    RL in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,12h  ; RL (IX+5) → D (opcode 10+2 = 12)
+
+RR (IX+d),r         DD CB d 18+r    RR in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,1Bh  ; RR (IX+5) → E (opcode 18+3 = 1B)
+
+SLA (IX+d),r        DD CB d 20+r    SLA in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,24h  ; SLA (IX+5) → H (opcode 20+4 = 24)
+
+SRA (IX+d),r        DD CB d 28+r    SRA in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,2Dh  ; SRA (IX+5) → L (opcode 28+5 = 2D)
+
+SLL (IX+d),r        DD CB d 30+r    SLL in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,37h  ; SLL (IX+5) → A (opcode 30+7 = 37)
+
+SRL (IX+d),r        DD CB d 38+r    SRL in (IX+d) e copia del risultato in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,38h  ; SRL (IX+5) → B (opcode 38+0 = 38)
+
+RES b,(IX+d),r      DD CB d 80+r    RES bit b in (IX+d) e copia in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,80h  ; RES 0,(IX+5) → B
+
+SET b,(IX+d),r      DD CB d C0+r    SET bit b in (IX+d) e copia in r
+Esempio:
+    DEFB 0DDh,0CBh,05h,C0h  ; SET 0,(IX+5) → B
+
+Timing: 23 T-state (rotazioni, SET, RES) | 20 T-state (BIT)
+
+Esempio completo (ciclo di test):
+    LD IX, 8000h            ; DD 21 00 80  — IX punta a 8000h
+    LD (IX+5), 01h          ; DD 36 05 01  — (IX+5) = 01h
+    RLC (IX+5)              ; DD CB 05 06  — (IX+5) = 02h, C = 0
+    SET 0, (IX+5)           ; DD CB 05 C6  — (IX+5) = 03h
+    BIT 1, (IX+5)           ; DD CB 05 4E  — Z = 0 (bit 1 = 1)
+    RES 1, (IX+5)           ; DD CB 05 8E  — (IX+5) = 01h
+    BIT 1, (IX+5)           ; DD CB 05 4E  — Z = 1 (bit 1 = 0)
+
+--------------------------------------------------------------------------------
+18. ISTRUZIONI CON PREFISSO FDCB (IY+d)
+--------------------------------------------------------------------------------
+
+Identiche alle istruzioni DDCB, ma operano sul byte di memoria all'indirizzo
+(IY + d) invece di (IX + d). Il formato dell'opcode è FD CB d op (4 byte in
+totale). Implementato nell'emulatore tramite execute_ddcb() con prefix_active = 6.
+
+RLC (IY+d)          FD CB d 06      Rotazione circolare a sinistra in (IY+d)
+Esempio:
+    RLC (IY+5)      ; Ruota (IY+5) a sinistra circolare (bit 7 → C e bit 0)
+
+RRC (IY+d)          FD CB d 0E      Rotazione circolare a destra in (IY+d)
+Esempio:
+    RRC (IY+2)      ; Ruota (IY+2) a destra circolare (bit 0 → C e bit 7)
+
+RL (IY+d)           FD CB d 16      Rotazione a sinistra attraverso il carry
+Esempio:
+    RL (IY+1)       ; Ruota (IY+1) a sinistra via Carry
+                    ; Carry vecchio → bit 0 ; bit 7 → nuovo Carry
+
+RR (IY+d)           FD CB d 1E      Rotazione a destra attraverso il carry
+Esempio:
+    RR (IY-1)       ; Ruota (IY-1) a destra via Carry
+                    ; Carry vecchio → bit 7 ; bit 0 → nuovo Carry
+
+SLA (IY+d)          FD CB d 26      Scorrimento aritmetico a sinistra
+Esempio:
+    SLA (IY+3)      ; Scorre (IY+3) a sinistra (bit 7 → C, bit 0 = 0)
+                    ; Equivalente a moltiplicare il byte per 2
+
+SRA (IY+d)          FD CB d 2E      Scorrimento aritmetico a destra
+Esempio:
+    SRA (IY+4)      ; Scorre (IY+4) a destra preservando il segno (bit 7)
+                    ; Bit 0 → C
+
+SRL (IY+d)          FD CB d 3E      Scorrimento logico a destra
+Esempio:
+    SRL (IY+6)      ; Scorre (IY+6) a destra (0 entra nel bit 7, bit 0 → C)
+
+SLL (IY+d)          FD CB d 36      Scorrimento logico a sinistra
+Esempio:
+    SLL (IY+5)      ; Scorre (IY+5) a sinistra con bit 0 = 1
+                    ; Bit 7 → C — NON DOCUMENTATA da Zilog, ma reale
+
+BIT b,(IY+d)        FD CB d 46+b*8  Testa il bit b di (IY+d) (b = 0..7)
+Esempio:
+    BIT 4, (IY+2)   ; Testa il bit 4 di (IY+2) ; Z = 1 se bit = 0, Z = 0 se bit = 1
+
+RES b,(IY+d)        FD CB d 86+b*8  Azzera il bit b di (IY+d) (b = 0..7)
+Esempio:
+    RES 5, (IY+1)   ; Forza il bit 5 di (IY+1) a 0
+
+SET b,(IY+d)        FD CB d C6+b*8  Imposta il bit b di (IY+d) (b = 0..7)
+Esempio:
+    SET 0, (IY+3)   ; Forza il bit 0 di (IY+3) a 1
+
+Forme NON DOCUMENTATE (copia del risultato nel registro r, con r ≠ 6):
+
+RLC (IY+d),r        FD CB d 00+r    RLC in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,00h  ; RLC (IY+5) → B (opcode 00 = registro B)
+
+RRC (IY+d),r        FD CB d 08+r    RRC in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,09h  ; RRC (IY+5) → C (opcode 08+1 = 09)
+
+RL (IY+d),r         FD CB d 10+r    RL in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,12h  ; RL (IY+5) → D (opcode 10+2 = 12)
+
+RR (IY+d),r         FD CB d 18+r    RR in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,1Bh  ; RR (IY+5) → E (opcode 18+3 = 1B)
+
+SLA (IY+d),r        FD CB d 20+r    SLA in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,24h  ; SLA (IY+5) → H (opcode 20+4 = 24)
+
+SRA (IY+d),r        FD CB d 28+r    SRA in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,2Dh  ; SRA (IY+5) → L (opcode 28+5 = 2D)
+
+SLL (IY+d),r        FD CB d 30+r    SLL in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,37h  ; SLL (IY+5) → A (opcode 30+7 = 37)
+
+SRL (IY+d),r        FD CB d 38+r    SRL in (IY+d) e copia del risultato in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,38h  ; SRL (IY+5) → B (opcode 38+0 = 38)
+
+RES b,(IY+d),r      FD CB d 80+r    RES bit b in (IY+d) e copia in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,80h  ; RES 0,(IY+5) → B
+
+SET b,(IY+d),r      FD CB d C0+r    SET bit b in (IY+d) e copia in r
+Esempio:
+    DEFB 0FDh,0CBh,05h,C0h  ; SET 0,(IY+5) → B
+
+Timing: 23 T-state (rotazioni, SET, RES) | 20 T-state (BIT)
+
+Esempio completo (ciclo di test):
+    LD IY, 8100h            ; FD 21 00 81  — IY punta a 8100h
+    LD (IY+5), 10h          ; FD 36 05 10  — (IY+5) = 10h
+    RLC (IY+5)              ; FD CB 05 06  — (IY+5) = 20h, C = 0
+    SET 0, (IY+5)           ; FD CB 05 C6  — (IY+5) = 21h
+    BIT 1, (IY+5)           ; FD CB 05 4E  — Z = 1 (bit 1 = 0)
+    RES 1, (IY+5)           ; FD CB 05 8E  — (IY+5) = 21h (già a 0)
+
+--------------------------------------------------------------------------------
+19. ISTRUZIONI RST (RESTART)
+--------------------------------------------------------------------------------
+
+RST 00h             C7              Chiamata a 0x0000
+Esempio:
+    RST 00h         ; Salta al vettore 0000h (equivalente a CALL 0000h)
+
+RST 08h             CF              Chiamata a 0x0008
+Esempio:
+    RST 08h         ; Salta al vettore 0008h
+
+RST 10h             D7              Chiamata a 0x0010
+Esempio:
+    RST 10h         ; Salta al vettore 0010h
+
+RST 18h             DF              Chiamata a 0x0018
+Esempio:
+    RST 18h         ; Salta al vettore 0018h
+
+RST 20h             E7              Chiamata a 0x0020
+Esempio:
+    RST 20h         ; Salta al vettore 0020h
+
+RST 28h             EF              Chiamata a 0x0028
+Esempio:
+    RST 28h         ; Salta al vettore 0028h
+
+RST 30h             F7              Chiamata a 0x0030
+Esempio:
+    RST 30h         ; Salta al vettore 0030h
+
+RST 38h             FF              Chiamata a 0x0038
+Esempio:
+    RST 38h         ; Salta al vettore 0038h
+
+--------------------------------------------------------------------------------
+20. ISTRUZIONI LD R,R (0x40 a 0x7F)
+--------------------------------------------------------------------------------
+
+LD B,B  40      ; B = B (NOP mascherato)
+LD B,C  41      ; B = C
+LD B,D  42      ; B = D
+LD B,E  43      ; B = E
+LD B,H  44      ; B = H
+LD B,L  45      ; B = L
+LD B,(HL) 46    ; B = (HL)
+LD B,A  47      ; B = A
+LD C,B  48      ; C = B
+LD C,C  49      ; C = C (NOP mascherato)
+LD C,D  4A      ; C = D
+LD C,E  4B      ; C = E
+LD C,H  4C      ; C = H
+LD C,L  4D      ; C = L
+LD C,(HL) 4E    ; C = (HL)
+LD C,A  4F      ; C = A
+LD D,B  50      ; D = B
+LD D,C  51      ; D = C
+LD D,D  52      ; D = D
+LD D,E  53      ; D = E
+LD D,H  54      ; D = H
+LD D,L  55      ; D = L
+LD D,(HL) 56    ; D = (HL)
+LD D,A  57      ; D = A
+LD E,B  58      ; E = B
+LD E,C  59      ; E = C
+LD E,D  5A      ; E = D
+LD E,E  5B      ; E = E
+LD E,H  5C      ; E = H
+LD E,L  5D      ; E = L
+LD E,(HL) 5E    ; E = (HL)
+LD E,A  5F      ; E = A
+LD H,B  60      ; H = B
+LD H,C  61      ; H = C
+LD H,D  62      ; H = D
+LD H,E  63      ; H = E
+LD H,H  64      ; H = H
+LD H,L  65      ; H = L
+LD H,(HL) 66    ; H = (HL)
+LD H,A  67      ; H = A
+LD L,B  68      ; L = B
+LD L,C  69      ; L = C
+LD L,D  6A      ; L = D
+LD L,E  6B      ; L = E
+LD L,H  6C      ; L = H
+LD L,L  6D      ; L = L
+LD L,(HL) 6E    ; L = (HL)
+LD L,A  6F      ; L = A
+LD (HL),B  70   ; (HL) = B
+LD (HL),C  71   ; (HL) = C
+LD (HL),D  72   ; (HL) = D
+LD (HL),E  73   ; (HL) = E
+LD (HL),H  74   ; (HL) = H
+LD (HL),L  75   ; (HL) = L
+HALT       76   ; Ferma la CPU
+LD (HL),A  77   ; (HL) = A
+LD A,B  78      ; A = B
+LD A,C  79      ; A = C
+LD A,D  7A      ; A = D
+LD A,E  7B      ; A = E
+LD A,H  7C      ; A = H
+LD A,L  7D      ; A = L
+LD A,(HL) 7E    ; A = (HL)
+LD A,A  7F      ; A = A (NOP mascherato)
+
+--------------------------------------------------------------------------------
+21. FLAG DELLO Z80
+--------------------------------------------------------------------------------
+
+FLAG_C  (0x01)   Carry
+FLAG_N  (0x02)   Add/Subtract
+FLAG_PV (0x04)   Parity/Overflow
+FLAG_H  (0x10)   Half Carry
+FLAG_Z  (0x40)   Zero
+FLAG_S  (0x80)   Sign
+
+--------------------------------------------------------------------------------
+22. RIEPILOGO PER CATEGORIA
+--------------------------------------------------------------------------------
+
+Categoria                                     Q.tà approx.
+-------------------------------------------- ------------
+Istruzioni di caricamento (LD)               ~50
+Istruzioni aritmetiche                       ~25
+Incremento/decremento                        ~10
+Istruzioni a 16 bit                          ~9
+Rotazioni e scorrimenti                      ~13
+Salti (JP, JR, DJNZ)                         ~12
+Chiamate (CALL)                              ~6
+Ritorni (RET, RETI, RETN)                    ~8
+Pila (PUSH, POP, EX (SP),HL)                 ~17
+Ingresso/uscita (I/O)                        ~26
+Istruzioni di blocco                         ~8
+Varie (NOP, HALT, DI, EI, CPL, ecc.)         ~11
+Prefisso CB (BIT, SET, RES, RLC, ecc.)       ~13
+Prefisso ED (estensioni)                     ~37
+Prefisso DD (IX)                             ~17
+Prefisso FD (IY)                             ~17
+Prefisso DDCB (IX+d)                         ~21
+Prefisso FDCB (IY+d)                         ~21
+RST (00h a 38h)                              ~8
+LD r,r (0x40 a 0x7F)                         ~64
+-------------------------------------------- ------------
+TOTALE (approssimativo)                      ~286
+
+Nota: Il totale esatto è 244 istruzioni base + estensioni documentate,
+più 21 opcode DDCB e 21 opcode FDCB (11 documentati + 10 con copia
+nel registro nella forma "op,r"), per un totale di circa 286 istruzioni
+elencate. I 256 opcode DDCB/FDCB completi includono variazioni ripetute
+della stessa operazione con diverse destinazioni r.
+
+Istruzioni NON DOCUMENTATE implementate:
+  • SLL (Shift Left Logical) — variazione dello SLA con bit 0 forzato a 1
+  • Tutte le forme "DD CB d op" / "FD CB d op" con copia nel registro
+    (opcode 0x00-0x3F, 0x80-0xBF, 0xC0-0xFF con r ≠ 6)
+
+================================================================================
+FINE DEL DOCUMENTO
+================================================================================
