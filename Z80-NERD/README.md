@@ -74,7 +74,7 @@ DD CB d op    ->   op = operacao + destino
 
 **Mesma família existe com `FD CB`** (opera em `IY+d`).
 
-**Nota importante:** `BIT b,(IX+d)` **NAO** tem a forma "com copia para r". Apesar do opcode existir, o resultado **nunca e copiado para um registrador** — apenas os flags sao afetados. O `execute_ddcb()` do Z80-EMU-PLUS retorna corretamente antes do `write_memory` neste caso.
+**Nota importante:** `BIT b,(IX+d)` **NAO** tem a forma "com copia para r". Apesar do opcode existir, o resultado **nunca e copiado para um registrador** — apenas os flags sao afetados. 
 
 **Exemplo em ASM:**
 
