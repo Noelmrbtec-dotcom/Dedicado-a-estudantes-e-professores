@@ -91,7 +91,7 @@ OUT (01h), A                 ; porta A = 0x4B  (OK)
 
 Alguns "mitos" sobre instruções nao documentadas que **nao se aplicam** ao Z80 real:
 
-| Instrucao "mitica" | Realidade |
+| Instrução "mitica" | Realidade |
 |--------------------|-----------|
 | `IN (C)` — IN sem destino | Existe como opcode, mas nao ha destino para o dado; so afeta flags. **Implementada corretamente** como NOP implicito. |
 | `OUT (C),0` — OUT com zero | Existe, mas envia `0x00` para a porta. **Nao documentada**, comportamento real. |
