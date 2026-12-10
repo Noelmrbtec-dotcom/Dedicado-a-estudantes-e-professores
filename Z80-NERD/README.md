@@ -149,7 +149,7 @@ HALT
 - **Z80 CPU User Manual** — Zilog (documento oficial)
 - **The Undocumented Z80 Documented** — Cristian Dinu — http://www.z80.info/zip/z80-documented.pdf
 - **ZX Spectrum Demoscene** — uso pratico de SLL em efeitos visuais
-- **Z80-EMU-PLUS** — https://lnkd.in/dc_tWRrw
+- **Z80-EMU-PLUS** — [https://lnkd.in/dc_tWRrw](https://lnkd.in/p/d8xykt_3)
 
 ---
 
